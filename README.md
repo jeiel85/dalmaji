@@ -39,3 +39,8 @@ python tools/play.py <debug.apk> <release.apk> out   # 에뮬레이터에서 손
 ```
 
 `tools/play.py`는 병의 자리와 다음 달을 화면의 낭독기 설명에서 읽어 달을 떨어뜨리고, 결과는 앱의 저장값으로 확인합니다(떨어뜨린 달의 무게 합 = 병 안 달의 무게 합). 보름달·별·구름은 그 직전 상태를 저장값으로 넣어 두고 확인합니다.
+
+## 그림
+
+- 앱 아이콘은 `art/icon-1024.png`(Codex 이미지 생성으로 그린 원본)를 `res/drawable-nodpi/ic_art.webp`로 맞춰 넣은 것입니다. 벡터 `ic_fg.xml`은 테마 아이콘(단색)용으로 남겨 두었습니다.
+- 게임 안의 그림은 코드로 그립니다(`ui/Draw.kt`).
