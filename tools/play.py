@@ -87,7 +87,7 @@ for k in range(12):
 time.sleep(4)
 dropped, full, best, swept, moons = night()
 check(dropped == 13 and swept == 0, "thirteen moons were let go and no cloud came")
-check(weight(moons) == sum(2 ** t for t in let_go), f"the {len(moons)} moons in the jar are worth the {len(let_go)} that were let go")
+check(weight(moons) == sum(2 ** t for t in let_go), f"the {len(moons)} moons in the jar are worth the {len(let_go)} that were let go ({weight(moons)} for {sum(2 ** t for t in let_go)}: {[m[0] for m in moons]} from {let_go})")
 check(len(moons) < 13 and best >= 1, f"moons met: the fullest that came of a meeting is a {NAMES[best]}")
 start(); shot("3-met"); time.sleep(4); again = night()
 check(again[:4] == (dropped, full, best, swept) and [m[0] for m in again[4]] == [m[0] for m in moons], "the night is as it was after a restart")

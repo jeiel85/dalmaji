@@ -94,7 +94,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(darkColorScheme(primary = INK, surface = SKY, onSurface = INK)) {
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(SKY, DUSK)))) {
                     key(number) {
-                        Play(night, seen, sound, on, { on = !on; sp.edit { putBoolean("sound", on) } }, { sp.edit { putString("save", it) } }, { seen++; sp.edit { putInt("seen", seen) } }) {
+                        Play(night, seen, sound, on, { on = !on; sp.edit { putBoolean("sound", on) } }, { if (night.number == number) sp.edit { putString("save", it) } }, { seen++; sp.edit { putInt("seen", seen) } }) {
                             sp.edit { putInt("night", number + 1); putString("save", "") }; number++
                         }
                     }
@@ -121,6 +121,7 @@ private fun Play(night: Night, seen: Int, sound: Sound, soundOn: Boolean, setSou
     var held by remember { mutableStateOf(false) }
     // A moon asked for while the one before had not yet got away: it is let go as soon as it may.
     var queued by remember { mutableStateOf(false) }
+    var wanted by remember { mutableFloatStateOf(.5f) }
     // A whole night is too much to lose to a slip of the finger: the first tap on the button asks, the second starts anew.
     var asking by remember { mutableStateOf(false) }
     LaunchedEffect(asking) { if (asking) { delay(3000); asking = false } }
@@ -140,8 +141,8 @@ private fun Play(night: Night, seen: Int, sound: Sound, soundOn: Boolean, setSou
 
         /** Lets the next moon go at [x], or as soon as the one before is out of its way. */
         fun let(x: Float) {
-            aim = x
-            if (night.drop(x)) { queued = false; version++; save(night.save); sound.tok(.1f) } else queued = true
+            if (!held) aim = x
+            if (night.drop(x)) { queued = false; version++; save(night.save); sound.tok(.1f) } else { queued = true; wanted = x }
         }
 
         LaunchedEffect(w, h) {
@@ -166,7 +167,7 @@ private fun Play(night: Night, seen: Int, sound: Sound, soundOn: Boolean, setSou
                         }
                     }
                 }
-                if (queued && night.ready) let(aim)
+                if (queued && night.ready) let(wanted)
                 // The night is kept whenever something has happened, when all has come to rest, and now and then while moons still roll.
                 val still = night.still; unsaved += dt
                 if (changed || moving && still || !still && unsaved > 2f) { version++; save(night.save); unsaved = 0f }
@@ -217,9 +218,10 @@ private fun Play(night: Night, seen: Int, sound: Sound, soundOn: Boolean, setSou
             for (st in stars) { drawCircle(Color(0xFFFFE9A8).copy(alpha = .3f * st.life.coerceIn(0f, 1f)), st.size * 2.6f, st.at); drawCircle(Color(0xFFFFF6DC).copy(alpha = st.life.coerceIn(0f, 1f)), st.size, st.at) }
         }
         // The jar as a screen reader meets it: what lies in it and what comes next, and three places to let a moon go.
-        if (version >= 0) Box(Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(jar.inside.left.roundToInt(), jar.inside.top.roundToInt()) }
+        val telling = if (version >= 0) "달을 떨어뜨리는 병, 다음 달은 ${NAMES[night.next]}" else ""
+        Box(Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(jar.inside.left.roundToInt(), jar.inside.top.roundToInt()) }
             .size((jar.inside.width / px).dp, (jar.inside.height / px).dp).semantics {
-                contentDescription = "달을 떨어뜨리는 병, 다음 달은 ${NAMES[night.next]}"
+                contentDescription = telling
                 onClick("가운데에 떨어뜨리기") { let(.5f); true }
                 customActions = listOf(CustomAccessibilityAction("왼쪽에 떨어뜨리기") { let(.2f); true }, CustomAccessibilityAction("오른쪽에 떨어뜨리기") { let(.8f); true })
             })
